@@ -634,6 +634,7 @@
       <section class="card"><div class="card-head"><div class="card-title">Documentazione completa</div></div>
         <div class="card-body" style="margin-top:8px">
           <div class="list-clean">
+            <li><b>RIEPILOGO-PROGETTO.md</b> — cosa è stato realizzato, numeri, verifiche</li>
             <li><b>MANUALE-UTENTE.md</b> — uso quotidiano, assistente vocale, allarme</li>
             <li><b>GUIDA-DOCKER-DOCKGE.md</b> — lezione accurata su Docker, Dockge, volumi, immagini</li>
             <li><b>TUTORIAL-VISUAL-STUDIO-CODE.md</b> — da zero, per Mac, passo passo</li>

@@ -105,7 +105,7 @@
       if (d.brand) vals.push(`<span class="dv">${U.esc(d.brand)}</span>`);
       return `<article class="card dev-card ${d.on ? 'on' : 'off'}" data-skin="${U.esc(skin)}" data-device="${d.id}" title="${U.esc(d.name)}">
         <div class="dc-top">
-          <div class="tile">${C.icon((C.catIcon(cat) && (window.DIFORTI_CATEGORIES.find(c => c.k === cat) || {}).icon) || 'dot')}</div>
+          <div class="tile">${U.esc(d.icon || C.catIcon(cat))}</div>
           <div style="flex:1;min-width:0">
             <div class="dc-name">${U.esc(d.name)}</div>
             <div class="dc-room">${U.esc(roomName(d.room))} · ${U.esc(d.integration === 'tuya' ? 'Tuya' : d.integration === 'shelly' ? 'Shelly' : (d.brand || 'Locale'))}</div>
