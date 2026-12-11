@@ -1,0 +1,50 @@
+# =====================================================================
+#  CASA DIFORTI — stack Docker / Dockge
+#  Avvio:  docker compose up -d
+#  by Diforti Giuseppe · Orzinuovi (BS) · 379 1990551
+# =====================================================================
+services:
+  diforti-smart-home:
+    image: diforti-smart-home:12.0.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: diforti-smart-home
+    restart: unless-stopped
+    hostname: casa-diforti
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    volumes:
+      - diforti-data:/data
+      - ./downloads:/app/downloads:ro
+    environment:
+      TZ: Europe/Rome
+      NODE_ENV: production
+      PORT: 8080
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      # --- Tuya (opzionale: puoi inserirle anche dall'interfaccia) ---
+      TUYA_CLIENT_ID: "${TUYA_CLIENT_ID:-}"
+      TUYA_CLIENT_SECRET: "${TUYA_CLIENT_SECRET:-}"
+      TUYA_REGION: "${TUYA_REGION:-eu}"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # Per la scoperta Shelly in LAN sulla rete reale:
+    network_mode: bridge
+
+volumes:
+  diforti-data:
+    name: diforti-data
+
+networks:
+  default:
+    name: diforti-net

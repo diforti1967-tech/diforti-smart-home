@@ -1,0 +1,35 @@
+# =====================================================================
+#  CASA DIFORTI — stack per DOCKGE
+#  In Dockge: Stacks → Compose → incolla questo contenuto → Deploy
+#  (funziona sia con immagine locale sia con build dal Dockerfile)
+#  by Diforti Giuseppe · Orzinuovi (BS) · 379 1990551
+# =====================================================================
+services:
+  diforti-smart-home:
+    image: diforti-smart-home:12.0.0
+    build: .
+    container_name: diforti-smart-home
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - diforti-data:/data
+      - ./downloads:/app/downloads:ro
+    environment:
+      TZ: Europe/Rome
+      DATA_DIR: /data
+      TUYA_REGION: eu
+      TUYA_CLIENT_ID: ""
+      TUYA_CLIENT_SECRET: ""
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    labels:
+      - "com.diforti.owner=Diforti Giuseppe"
+      - "com.diforti.city=Orzinuovi (BS)"
+      - "com.diforti.version=12.0.0"
+
+volumes:
+  diforti-data:

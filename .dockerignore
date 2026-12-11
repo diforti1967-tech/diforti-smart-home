@@ -1,0 +1,11 @@
+.git
+.github
+node_modules
+npm-debug.log
+data
+tests
+windows-vbnet
+.vscode
+*.zip
+docs/*.pdf
+.DS_Store

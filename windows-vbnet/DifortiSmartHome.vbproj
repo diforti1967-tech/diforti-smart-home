@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>DifortiSmartHome</RootNamespace>
+    <AssemblyName>DifortiSmartHome</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <MyType>WindowsForms</MyType>
+    <OptionStrict>On</OptionStrict>
+    <OptionExplicit>On</OptionExplicit>
+    <OptionInfer>On</OptionInfer>
+    <Version>12.0.0</Version>
+    <Company>Diforti Giuseppe</Company>
+    <Product>Casa Diforti — Diforti Smart Home</Product>
+    <Copyright>Diforti Giuseppe · Orzinuovi (BS) · 379 1990551</Copyright>
+    <StartupObject>DifortiSmartHome.Program</StartupObject>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Import Include="Microsoft.VisualBasic" />
+    <Import Include="System" />
+    <Import Include="System.Collections" />
+    <Import Include="System.Collections.Generic" />
+    <Import Include="System.Drawing" />
+    <Import Include="System.Windows.Forms" />
+  </ItemGroup>
+
+</Project>
