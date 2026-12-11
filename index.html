@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Casa Diforti — Smart Home Professionale</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand"><div class="brand-icon">🏠</div><div><strong>Casa Diforti</strong><small>Smart Home Pro</small></div></div>
+    <nav id="nav">
+      <button data-view="dashboard" class="active">📊 Dashboard</button>
+      <button data-view="thermostat">🌡️ Termostato</button>
+      <button data-view="devices">💡 Dispositivi</button>
+      <button data-view="alarm">🚨 Centrale Allarme</button>
+      <button data-view="brands">🏷️ Marche &amp; Guide</button>
+      <button data-view="integrations">🔌 Tuya &amp; Shelly</button>
+      <button data-view="voice">🎙️ Assistente Vocale</button>
+      <button data-view="history">🕘 Cronologia</button>
+      <button data-view="settings">⚙️ Impostazioni &amp; Sicurezza</button>
+      <button data-view="download">⬇️ Download &amp; Docker</button>
+    </nav>
+    <div class="side-foot">by <strong>Diforti Giuseppe</strong><br>Orzinuovi (Bs) · 3791990551<br><span>diforti@hotmail.it</span></div>
+  </aside>
+
+  <main>
+    <header>
+      <button id="menuBtn" aria-label="Menu">☰</button>
+      <div><h1 id="viewTitle">Dashboard</h1><p id="clock">—</p></div>
+      <div class="header-actions">
+        <span id="voiceBadge" class="badge off">🎙️ Voce: OFF</span>
+        <button id="screensaverBtn" class="btn ghost">🖥️ Screensaver</button>
+        <button id="voiceToggle" class="btn primary">🎙️ Attiva voce</button>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="stats">
+        <div class="stat"><span>Dispositivi</span><strong id="statDevices">0</strong></div>
+        <div class="stat"><span>Accesi</span><strong id="statOn">0</strong></div>
+        <div class="stat"><span>Allarme</span><strong id="statAlarm">—</strong></div>
+        <div class="stat"><span>Temperatura</span><strong id="statTemp">—</strong></div>
+      </div>
+      <div class="card">
+        <h2>👋 Benvenuto in Casa Diforti</h2>
+        <p>Di' <strong>“Casa Diforti”</strong> e poi il comando. Esempio: <em>“Casa Diforti, accendi la luce del soggiorno”</em>, <em>“Casa Diforti, imposta la temperatura a 22 gradi”</em>, <em>“Casa Diforti, disattiva l'allarme codice 000000”</em>.</p>
+        <p class="muted">L'assistente è in ascolto ma <strong>risponde una sola volta per comando</strong> (anti-loop con cooldown): non ripete all'infinito.</p>
+        <div class="row"><button class="btn primary" onclick="showView('devices')">➕ Aggiungi il tuo primo dispositivo</button><button class="btn" onclick="showView('voice')">🎙️ Configura voce</button></div>
+      </div>
+      <div class="card"><h2>⚡ Azioni rapide</h2><div id="quickActions" class="grid"></div></div>
+    </section>
+
+    <!-- THERMOSTAT -->
+    <section id="view-thermostat" class="view">
+      <div class="card thermo-card">
+        <h2>🌡️ Termostato Ambiente</h2>
+        <div class="thermo-wrap">
+          <svg id="thermoDial" viewBox="0 0 260 260" width="260" height="260" role="img" aria-label="Termostato">
+            <circle cx="130" cy="130" r="112" fill="none" stroke="#1e293b" stroke-width="14"/>
+            <circle id="thermoArc" cx="130" cy="130" r="112" fill="none" stroke="url(#grad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="704" stroke-dashoffset="352" transform="rotate(-90 130 130)"/>
+            <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs>
+            <text id="thermoCurrent" x="130" y="122" text-anchor="middle" fill="#fff" font-size="42" font-weight="800">21.0°</text>
+            <text x="130" y="150" text-anchor="middle" fill="#94a3b8" font-size="13">temperatura attuale</text>
+            <text id="thermoTargetText" x="130" y="178" text-anchor="middle" fill="#38bdf8" font-size="20" font-weight="700">Target 21°</text>
+          </svg>
+          <div class="thermo-controls">
+            <button class="btn big" onclick="changeTemp(-0.5)">−</button>
+            <button class="btn big" onclick="changeTemp(0.5)">+</button>
+            <div class="row" id="thermoModes">
+              <button class="btn mode" data-mode="auto">Auto</button><button class="btn mode" data-mode="heat">🔥 Caldo</button><button class="btn mode" data-mode="cool">❄️ Freddo</button><button class="btn mode" data-mode="off">⏻ Off</button>
+            </div>
+            <label>Umidità <input type="range" id="humidity" min="0" max="100" value="45"> <span id="humidityVal">45%</span></label>
+            <label>Programma <input type="time" id="scheduleTime"> <input type="number" id="scheduleTemp" placeholder="°C" min="5" max="35"></label>
+            <button class="btn primary" onclick="saveSchedule()">💾 Salva programma</button>
+            <p class="muted" id="scheduleInfo">Nessun programma attivo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEVICES -->
+    <section id="view-devices" class="view">
+      <div class="card">
+        <div class="row between"><h2>💡 Tutti i dispositivi</h2><button class="btn primary" onclick="openDeviceForm()">➕ Aggiungi dispositivo</button></div>
+        <div class="row">
+          <input id="deviceSearch" placeholder="🔍 Cerca dispositivo…" oninput="renderDevices()">
+          <select id="deviceFilter" onchange="renderDevices()"><option value="">Tutti i tipi</option><option>luce</option><option>presa</option><option>tapparella</option><option>sensore</option><option>telecamera</option><option>serratura</option><option>clima</option><option>altro</option></select>
+        </div>
+        <div id="devicesGrid" class="grid"></div>
+        <p id="devicesEmpty" class="muted">Nessun dispositivo inserito. <strong>Devi inserirli tu</strong> con il pulsante qui sopra: nessun dispositivo di esempio è precaricato.</p>
+      </div>
+    </section>
+
+    <!-- ALARM (empty by design) -->
+    <section id="view-alarm" class="view">
+      <div class="card">
+        <div class="row between"><h2>🚨 Centrale di Allarme</h2><button class="btn primary" onclick="openAlarmForm()">➕ Inserisci la tua centrale</button></div>
+        <p class="muted">⚠️ Come richiesto: <strong>nessuna centrale di esempio è stata creata</strong>. Inserisci tu la tua centrale (marca, modello, zone, codice). Per attivare/disattivare con la voce serve il codice di sicurezza (predefinito <code>000000</code>, modificabile in Impostazioni).</p>
+        <div id="alarmList"></div>
+        <div id="alarmEmpty" class="empty">🔒 Nessuna centrale inserita.<br><button class="btn primary" onclick="openAlarmForm()">Inserisci ora la tua centrale</button></div>
+        <div class="card inner"><h3>🔐 PIN Allarme</h3><div class="pinpad" id="pinPad"></div><p id="pinMsg" class="muted">Inserisci il codice per attivare/disattivare.</p></div>
+      </div>
+    </section>
+
+    <!-- BRANDS -->
+    <section id="view-brands" class="view">
+      <div class="card"><h2>🏷️ Marche mondiali — come configurarle e aggiornarle</h2>
+        <input id="brandSearch" placeholder="🔍 Cerca marca (es. Shelly, Tuya, Hue…)" oninput="renderBrands()">
+        <div id="brandsGrid" class="grid"></div>
+      </div>
+    </section>
+
+    <!-- INTEGRATIONS -->
+    <section id="view-integrations" class="view">
+      <div class="card"><h2>🔌 Integrazione Tuya</h2>
+        <p class="muted">Credenziali salvate <strong>solo su questo dispositivo</strong> (localStorage, mai inviate altrove). Per il controllo reale serve il tuo account Tuya Cloud / Tuya Local.</p>
+        <label>Client ID <input id="tuyaId" placeholder="xxxxxxxxxxxxxxxxxxxx"></label>
+        <label>Client Secret <input id="tuyaSecret" type="password" placeholder="••••••••••••••••••••"></label>
+        <label>Regione <select id="tuyaRegion"><option>eu-west-1 (Europa)</option><option>us-east-1 (USA)</option><option>cn (Cina)</option><option>ap-southeast-1</option></select></label>
+        <label>Device ID <input id="tuyaDevice" placeholder="es. 6cxxxxxxxxxxxx"></label>
+        <label>Local Key <input id="tuyaKey" type="password" placeholder="es. xxxxxxxx"></label>
+        <div class="row"><button class="btn primary" onclick="saveTuya()">💾 Salva credenziali Tuya</button><button class="btn" onclick="testIntegration('Tuya')">🧪 Testa connessione</button></div>
+        <p id="tuyaStatus" class="muted"></p>
+        <ol class="muted"><li>Vai su <strong>iot.tuya.com</strong> → crea progetto Cloud → copia Client ID/Secret.</li><li>Aggiungi dispositivo in Tuya Smart app → in Tuya IoT collega il Device ID.</li><li>Per controllo locale (senza cloud) usa la Local Key con librerie Tuya Local / Home Assistant.</li></ol>
+      </div>
+      <div class="card"><h2>🔌 Integrazione Shelly</h2>
+        <label>Indirizzo IP Shelly <input id="shellyIp" placeholder="192.168.1.50"></label>
+        <label>Password / Auth (se impostata) <input id="shellyAuth" type="password"></label>
+        <label>Canale <select id="shellyChannel"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></label>
+        <div class="row"><button class="btn primary" onclick="saveShelly()">💾 Salva credenziali Shelly</button><button class="btn" onclick="testIntegration('Shelly')">🧪 Testa connessione</button></div>
+        <p id="shellyStatus" class="muted"></p>
+        <ol class="muted"><li>Shelly deve essere nella stessa rete Wi-Fi.</li><li>Apri <code>http://IP-SHELLY</code> per configurarlo e aggiornare il firmware (Settings → Firmware).</li><li>Questa app chiama <code>/relay/0?turn=on|off</code> e <code>/status</code> sulla rete locale.</li></ol>
+      </div>
+    </section>
+
+    <!-- VOICE -->
+    <section id="view-voice" class="view">
+      <div class="card">
+        <h2>🎙️ Assistente Vocale “Casa Diforti”</h2>
+        <div class="orb" id="voiceOrb">🎙️</div>
+        <p id="voiceState" class="center muted">In attesa…</p>
+        <p id="voiceTranscript" class="center"><em>Premi “Attiva voce” e di': “Casa Diforti”</em></p>
+        <div class="row center">
+          <button class="btn primary" onclick="toggleVoice()">🎙️ Attiva / Disattiva ascolto continuo</button>
+          <button class="btn" onclick="testVoice()">🧪 Testa voce (TTS)</button>
+        </div>
+        <label>Parola di attivazione <input id="wakeWord" value="casa diforti"></label>
+        <label>Sensibilità microfono <input type="range" id="sensitivity" min="0" max="100" value="85"> <span id="sensVal">85%</span> <small class="muted">(più alta = ascolta anche voci più deboli; le frasi con bassa confidenza vengono ignorate per evitare falsi trigger)</small></label>
+        <label><input type="checkbox" id="alwaysOn" checked> Ascolto sempre attivo (come Alexa)</label>
+        <label><input type="checkbox" id="voiceConfirm" checked> Conferma vocale dopo ogni comando</label>
+        <button class="btn primary" onclick="saveVoiceSettings()">💾 Salva impostazioni voce</button>
+        <h3>Comandi disponibili</h3>
+        <ul class="muted">
+          <li>“Casa Diforti, accendi/spegni [nome dispositivo]”</li>
+          <li>“Casa Diforti, imposta la temperatura a 22 gradi”</li>
+          <li>“Casa Diforti, attiva/disattiva l'allarme codice 000000”</li>
+          <li>“Casa Diforti, che temperatura c'è?” · “Casa Diforti, che ore sono?”</li>
+          <li>“Casa Diforti, apri/chiudi le tapparelle” (se hai un dispositivo tapparella)</li>
+        </ul>
+        <p class="muted">🛡️ <strong>Anti-loop:</strong> dopo aver risposto, l'assistente attende 4 secondi e ignora comandi identici ripetuti: non risponde in continuazione. Mentre parla, il microfono è in pausa.</p>
+        <div class="row"><input id="voiceTextInput" placeholder="Oppure scrivi qui il comando (senza microfono)"><button class="btn" onclick="handleTextCommand()">▶️ Esegui</button></div>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="view-history" class="view">
+      <div class="card"><div class="row between"><h2>🕘 Cronologia modifiche</h2><div class="row"><button class="btn" onclick="exportHistory()">⬇️ Esporta</button><button class="btn danger" onclick="clearHistory()">🗑️ Elimina cronologia</button></div></div>
+      <div id="historyList"></div></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <div class="card"><h2>🎨 Grafica &amp; Aspetto</h2>
+        <label>Tema <select id="themeSel" onchange="applyTheme()"><option value="dark">🌙 Scuro professionale</option><option value="light">☀️ Chiaro</option></select></label>
+        <label>Colore accento <input type="color" id="accentColor" value="#38bdf8" onchange="applyTheme()"></label>
+        <label>Densità schede <select id="densitySel" onchange="applyTheme()"><option value="comfortable">Comfortevole</option><option value="compact">Compatta</option></select></label>
+        <label>Timeout screensaver (secondi) <input type="number" id="ssTimeout" value="60" min="10" max="600"></label>
+        <button class="btn primary" onclick="saveSettings()">💾 Salva grafica</button>
+      </div>
+      <div class="card"><h2>🔐 Codice di Sicurezza (Allarme &amp; Voce)</h2>
+        <p class="muted">Codice predefinito: <code>000000</code>. Dopo un reset delle impostazioni il codice <strong>torna sempre a 000000</strong> e l'app ti chiederà di impostarne uno nuovo.</p>
+        <label>Nuovo codice (6 cifre) <input id="newCode" inputmode="numeric" maxlength="6" placeholder="es. 123456"></label>
+        <button class="btn primary" onclick="changeCode()">🔑 Imposta nuovo codice</button>
+        <p id="codeMsg" class="muted"></p>
+      </div>
+      <div class="card"><h2>💾 Dati, Backup &amp; Aggiornamenti</h2>
+        <p class="muted">I dati restano sul dispositivo. Aggiornando l'app (nuova versione) <strong>non perdi i dati già inseriti</strong>: export/import JSON + migrazione automatica di versione.</p>
+        <div class="row"><button class="btn" onclick="exportBackup()">⬇️ Esporta backup JSON</button><label class="btn">⬆️ Importa backup <input type="file" accept=".json" hidden onchange="importBackup(event)"></label></div>
+        <hr><h3>⚠️ Reset impostazioni</h3><p class="muted">Elimina dispositivi, grafica e configurazioni. <strong>Il codice di sicurezza NON viene eliminato:</strong> dopo il reset torna <code>000000</code> e ti verrà chiesto di impostarne uno nuovo.</p>
+        <button class="btn danger" onclick="resetAll()">🗑️ Ripristina impostazioni (reset)</button>
+      </div>
+      <div class="card"><h2>ℹ️ Progetto</h2><p><strong>Casa Diforti — Smart Home Professionale</strong><br>by <strong>Diforti Giuseppe</strong> · Orzinuovi (Bs) · 3791990551 · diforti@hotmail.it</p></div>
+    </section>
+
+    <!-- DOWNLOAD -->
+    <section id="view-download" class="view">
+      <div class="card"><h2>⬇️ Download &amp; Installazione</h2>
+        <p>📱 <strong>Smartphone / Tablet / iPhone:</strong> apri questa pagina in Safari/Chrome → <em>Condividi → Aggiungi a schermata Home</em>. Funziona come app.</p>
+        <p>💻 <strong>PC / Mac:</strong> scarica lo ZIP dal link qui sotto (GitHub Release — soluzione al problema download di Arena), scompatta e apri <code>index.html</code> oppure avvia il server Docker.</p>
+        <div class="row"><a class="btn primary" id="ghDownload" href="https://github.com/diforti1967-tech/diforti-smart-home/releases" target="_blank" rel="noopener">⬇️ Scarica ZIP da GitHub Releases</a><button class="btn" onclick="exportBackup()">⬇️ Backup dati JSON</button></div>
+        <h3>🐳 Docker / Dockge (passo passo)</h3>
+        <ol class="muted"><li>Scarica lo ZIP e scompatta la cartella <code>diforti-smart-home</code>.</li><li>In Dockge: <em>Compose → New Stack</em> → incolla il contenuto di <code>docker-compose.yml</code> → <em>Deploy</em>.</li><li>Apri <code>http://IP-DEL-SERVER:8080</code> nel browser.</li><li>Per aggiornare: sostituisci i file e riavvia lo stack (i dati restano nel volume <code>diforti-data</code>).</li></ol>
+        <p class="muted">📖 Manuali completi nel progetto: <code>MANUALE-COMPLETO.md</code>, <code>TUTORIAL-VSCODE-MAC.md</code>, <code>LEZIONE-DOCKER-DOCKGE.md</code>.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Device modal -->
+<div id="deviceModal" class="modal"><div class="modal-box">
+  <h2 id="deviceModalTitle">➕ Nuovo dispositivo</h2>
+  <input type="hidden" id="dId">
+  <label>Nome <input id="dName" placeholder="es. Luce Soggiorno"></label>
+  <label>Tipo <select id="dType"><option>luce</option><option>presa</option><option>tapparella</option><option>sensore</option><option>telecamera</option><option>serratura</option><option>clima</option><option>altro</option></select></label>
+  <label>Marca <input id="dBrand" list="brandList" placeholder="es. Shelly, Tuya, Philips Hue…"></label><datalist id="brandList"></datalist>
+  <label>Stanza <input id="dRoom" placeholder="es. Soggiorno"></label>
+  <label>Icona (emoji) <input id="dIcon" value="💡"></label>
+  <label>Colore scheda <input type="color" id="dColor" value="#38bdf8"></label>
+  <label>Stile scheda <select id="dStyle"><option value="glass">Vetro (glass)</option><option value="solid">Pieno</option><option value="minimal">Minimale</option></select></label>
+  <label>Dimensione scheda <select id="dSize"><option value="normal">Normale</option><option value="large">Grande</option><option value="small">Piccola</option></select></label>
+  <label>IP / ID dispositivo (opzionale) <input id="dIp" placeholder="192.168.1.x o Device ID Tuya"></label>
+  <label>Note / configurazione <textarea id="dNotes" rows="3" placeholder="Come configurarlo, firmware, limiti…"></textarea></label>
+  <div class="row"><button class="btn primary" onclick="saveDevice()">💾 Salva dispositivo</button><button class="btn" onclick="closeModal('deviceModal')">Annulla</button></div>
+</div></div>
+
+<!-- Alarm modal -->
+<div id="alarmModal" class="modal"><div class="modal-box">
+  <h2>🚨 Inserisci la tua centrale di allarme</h2>
+  <input type="hidden" id="aId">
+  <label>Nome centrale <input id="aName" placeholder="es. Centrale Casa"></label>
+  <label>Marca <input id="aBrand" list="brandList" placeholder="es. Ajax, Verisure, Bosch…"></label>
+  <label>Modello <input id="aModel" placeholder="es. Hub 2"></label>
+  <label>Numero zone <input id="aZones" type="number" value="8" min="1" max="64"></label>
+  <label>Stato iniziale <select id="aState"><option value="disarmed">Disattivata</option><option value="armed">Attivata</option><option value="night">Notte</option></select></label>
+  <label>Note <textarea id="aNotes" rows="3"></textarea></label>
+  <div class="row"><button class="btn primary" onclick="saveAlarm()">💾 Salva centrale</button><button class="btn" onclick="closeModal('alarmModal')">Annulla</button></div>
+</div></div>
+
+<!-- Brand modal -->
+<div id="brandModal" class="modal"><div class="modal-box"><h2 id="brandTitle"></h2><div id="brandBody"></div><div class="row"><button class="btn" onclick="closeModal('brandModal')">Chiudi</button></div></div></div>
+
+<!-- Code modal (first run / after reset) -->
+<div id="codeModal" class="modal"><div class="modal-box">
+  <h2>🔐 Imposta il codice di sicurezza</h2>
+  <p class="muted">Il codice predefinito è <code>000000</code>. Per la tua sicurezza impostane uno nuovo (6 cifre). Ti servirà per disattivare l'allarme con la voce.</p>
+  <label>Nuovo codice <input id="firstCode" inputmode="numeric" maxlength="6" placeholder="es. 123456"></label>
+  <div class="row"><button class="btn primary" onclick="setFirstCode()">💾 Salva codice</button><button class="btn" onclick="setFirstCode(true)">Mantieni 000000</button></div>
+</div></div>
+
+<!-- Screensaver -->
+<div id="screensaver"><div class="ss-inner"><div id="ssTime">00:00</div><div id="ssDate">—</div><div class="ss-name">🏠 Casa Diforti</div><div class="ss-sub">Diforti Giuseppe · Orzinuovi (Bs)</div><p class="muted">Tocca per svegliare</p></div></div>
+
+<div id="toast"></div>
+<script src="js/app.js"></script>
+</body>
+</html>
