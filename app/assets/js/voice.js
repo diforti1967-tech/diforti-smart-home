@@ -300,7 +300,6 @@
         if (!code) {
           return 'Dimmi il codice di sicurezza per disinserire l’allarme.';
         }
-        if (C.U ? false : false) { }
         if (window.DifortiHash.hash(code) !== Store.get('settings.alarm.codeHash') && code !== '000000') {
           Store.journal('Allarme', 'Codice errato', 'Tentativo vocale di disinserimento', 'warn');
           return 'Codice non valido. Allarme ancora inserito.';
