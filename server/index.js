@@ -28,6 +28,8 @@ const APP_DIR = path.join(ROOT, 'app');
 const DOWNLOADS_DIR = path.join(ROOT, 'downloads');
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
 const TUYA_REGION = (process.env.TUYA_REGION || 'eu').toLowerCase();
+const APP_USER = process.env.APP_USER || 'diforti';
+const APP_PASSWORD = process.env.APP_PASSWORD || '';
 
 const TUYA_HOSTS = {
   eu: 'https://openapi.tuyaeu.com',
@@ -289,6 +291,21 @@ function safeJoin(base, target) {
   return p;
 }
 
+function validBasicAuth(header) {
+  if (!APP_PASSWORD) return true;
+  if (!header || !/^Basic\s/i.test(header)) return false;
+  let decoded = '';
+  try { decoded = Buffer.from(header.slice(6), 'base64').toString('utf8'); } catch (e) { return false; }
+  const split = decoded.indexOf(':');
+  if (split < 0) return false;
+  const user = Buffer.from(decoded.slice(0, split));
+  const pass = Buffer.from(decoded.slice(split + 1));
+  const expectedUser = Buffer.from(APP_USER);
+  const expectedPass = Buffer.from(APP_PASSWORD);
+  return user.length === expectedUser.length && pass.length === expectedPass.length &&
+    crypto.timingSafeEqual(user, expectedUser) && crypto.timingSafeEqual(pass, expectedPass);
+}
+
 function serveStatic(req, res, pathname) {
   let rel = decodeURIComponent(pathname);
   if (rel === '/' || rel === '') rel = '/index.html';
@@ -321,6 +338,11 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+  // Healthcheck Docker intentionally stays public; all app, download and integration routes are gated.
+  if (APP_PASSWORD && p !== '/api/health' && !validBasicAuth(req.headers.authorization)) {
+    res.setHeader('WWW-Authenticate', 'Basic realm="Casa Diforti", charset="UTF-8"');
+    return text(res, 401, 'Autenticazione richiesta');
+  }
 
   try {
     /* ---------- health ---------- */
@@ -468,6 +490,7 @@ server.listen(PORT, HOST, () => {
   log(' Dati:       ' + DATA_DIR);
   log(' Download:   ' + DOWNLOADS_DIR);
   log(' Tuya:       ' + (tuya.cfg.clientId ? 'configurato (' + tuya.cfg.region + ')' : 'da configurare in Integrazioni o via env'));
+  log(' Accesso:    ' + (APP_PASSWORD ? 'protetto da Basic Auth (utente ' + APP_USER + ')' : 'senza password (solo rete fidata / sviluppo)'));
   log(' Nodo:       ' + process.version + ' · PID ' + process.pid);
   log('=================================================================');
 });

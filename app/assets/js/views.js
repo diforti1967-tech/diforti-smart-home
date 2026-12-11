@@ -446,10 +446,10 @@
               <div class="arm-sub">${armed ? 'Protezione attiva' : 'Impianto a riposo'}</div>
             </div>
             <div class="thermo-side">
-              ${UI.notice('info', 'Nessuna centrale predefinita: le centrali di allarme vengono inserite <b>solo da te</b>, una per una, dal modulo qui sotto.')}
+              ${UI.notice('warn', '<b>Nota importante:</b> questa schermata gestisce solo lo stato dimostrativo locale. Inserire marca, IP e modello non crea un’integrazione con la centrale e non attiva sirene o sensori reali. Non usare questa schermata come sistema di sicurezza certificato.')}
               <div class="row">
                 <button class="btn btn-primary" data-action="alarm-arm-menu">${armed ? 'Disinserisci' : 'Inserisci allarme'}</button>
-                <button class="btn btn-ghost" data-action="alarm-test">Test sirene</button>
+                <button class="btn btn-ghost" data-action="alarm-test">Simula test</button>
               </div>
               <div class="thermo-rows" style="margin-top:6px">
                 <div class="trow"><span class="tl">Ritardo uscita</span><span class="tv">${a.exitDelay} s</span></div>

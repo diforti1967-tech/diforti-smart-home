@@ -16,6 +16,7 @@
     rooms: ['Stanze', 'Ambienti e dispositivi'],
     devices: ['Dispositivi', 'Controllo totale'],
     climate: ['Termostati', 'Clima e riscaldamento'],
+    scenes: ['Scene', 'Azioni coordinate della casa'],
     automations: ['Automazioni', 'Regole automatiche'],
     cameras: ['Videosorveglianza', 'Telecamere e NVR'],
     alarm: ['Centrale allarme', 'Protezione e zone'],
@@ -325,9 +326,8 @@
     hash(v) { return window.DifortiHash.hash(v); },
     checkPin(v) {
       const stored = Store.get('settings.security.pinHash');
-      if (!v) return false;
-      if (v === '000000') return true;                    // codice di servizio (da progetto)
-      return this.hash(v) === stored;
+      // Il codice iniziale è 000000, ma dopo la modifica non deve restare un PIN di servizio.
+      return /^\d{6,12}$/.test(String(v || '')) && this.hash(v) === stored;
     },
     maybeFirstRunPin() {
       const sec = Store.get('settings.security');
@@ -762,12 +762,19 @@
         footer: `<button class="btn btn-ghost" data-action="modal-close">Annulla</button><button class="btn btn-primary" id="sc-save">Salva scena</button>`,
         onMount(root) {
           const bindRow = (row) => {
-            row.querySelectorAll('select').forEach(s => s.onchange = () => {
-              if (s.dataset.role === 'cmd') {
-                const dev = Store.state.devices.find(d => d.id === row.dataset.device);
-                row.querySelector('[data-role=cmd]').innerHTML = App.cmdOptions(dev ? dev.category : 'switch');
-              }
-            });
+            const deviceSelect = row.querySelector('[data-role=device]');
+            const cmdSelect = row.querySelector('[data-role=cmd]');
+            if (deviceSelect) deviceSelect.onchange = () => {
+              row.dataset.device = deviceSelect.value;
+              const dev = Store.state.devices.find(d => d.id === deviceSelect.value);
+              cmdSelect.innerHTML = App.cmdOptions(dev ? dev.category : 'switch');
+            };
+            const remove = row.querySelector('[data-row-del]');
+            if (remove) remove.onclick = () => {
+              row.remove();
+              const box = root.querySelector('#sc-actions');
+              if (!box.querySelector('[data-row]')) box.innerHTML = '<p class="small muted">Nessuna azione. Aggiungi la prima.</p>';
+            };
           };
           root.querySelectorAll('#sc-actions [data-row]').forEach(bindRow);
           root.querySelector('#sc-add').onclick = () => {
@@ -794,18 +801,18 @@
         }
       });
     },
-    cmdOptions(cat) {
+    cmdOptions(cat, selected) {
       const cmds = cat === 'thermostat' || cat === 'climate' ? ['on', 'off']
         : cat === 'cover' ? ['cover', 'position']
           : cat === 'lock' ? ['lock', 'unlock'] : ['on', 'off', 'toggle', 'brightness'];
-      return cmds.map(c => `<option value="${c}">${c}</option>`).join('');
+      return cmds.map(c => `<option value="${c}" ${c === selected ? 'selected' : ''}>${c}</option>`).join('');
     },
     sceneActionRow(a, devs) {
       const dev = devs.find(d => d.id === a.deviceId) || devs[0] || {};
       return `<div class="row" data-row style="gap:8px;margin-bottom:8px;align-items:center" data-device="${U.esc(dev.id || '')}">
-        <select style="flex:2" data-role="device">${devs.map(d => `<option value="${d.id}" ${d.id === dev.id ? 'selected' : ''}>${U.esc(d.name)}</option>`).join('')}</select>
-        <select style="flex:1" data-role="cmd">${App.cmdOptions(dev.category || 'switch')}</select>
-        <button class="icon-btn" style="width:32px;height:32px;font-size:12px" data-row-del>✕</button>
+        <select style="flex:2" data-role="device" aria-label="Dispositivo">${devs.map(d => `<option value="${U.esc(d.id)}" ${d.id === dev.id ? 'selected' : ''}>${U.esc(d.name)}</option>`).join('')}</select>
+        <select style="flex:1" data-role="cmd" aria-label="Azione">${App.cmdOptions(dev.category || 'switch', a.cmd || 'on')}</select>
+        <button class="icon-btn" style="width:32px;height:32px;font-size:12px" data-row-del aria-label="Rimuovi azione">✕</button>
       </div>`;
     },
 
@@ -957,6 +964,9 @@
             const cur = root.querySelector('#ac-cur').value, nw = root.querySelector('#ac-new').value;
             if (!App.checkPin(cur)) return UI.toast('Codice attuale errato', 'err');
             if (!/^\d{6}$/.test(nw)) return UI.toast('Il codice deve avere 6 cifre', 'err');
+            Store.set('settings.security.pinHash', App.hash(nw));
+            Store.set('settings.security.pinChanged', true);
+            Store.set('settings.security.forceSetPin', false);
             Store.set('settings.alarm.codeHash', App.hash(nw));
             Store.set('settings.alarm.codeChanged', true);
             Store.journal('Sicurezza', 'Codice allarme', 'Aggiornato', 'warn');
@@ -986,12 +996,19 @@
         footer: `<button class="btn btn-ghost" data-action="modal-close">Annulla</button><button class="btn btn-primary" id="au-save">Salva automazione</button>`,
         onMount(root) {
           const bindRow = (row) => {
-            row.querySelectorAll('select').forEach(s2 => s2.onchange = () => {
-              if (s2.dataset.role === 'cmd') {
-                const dev = Store.state.devices.find(d => d.id === row.dataset.device);
-                row.querySelector('[data-role=cmd]').innerHTML = App.cmdOptions(dev ? dev.category : 'switch');
-              }
-            });
+            const deviceSelect = row.querySelector('[data-role=device]');
+            const cmdSelect = row.querySelector('[data-role=cmd]');
+            if (deviceSelect) deviceSelect.onchange = () => {
+              row.dataset.device = deviceSelect.value;
+              const dev = Store.state.devices.find(d => d.id === deviceSelect.value);
+              cmdSelect.innerHTML = App.cmdOptions(dev ? dev.category : 'switch');
+            };
+            const remove = row.querySelector('[data-row-del]');
+            if (remove) remove.onclick = () => {
+              row.remove();
+              const box = root.querySelector('#au-actions');
+              if (!box.querySelector('[data-row]')) box.innerHTML = '<p class="small muted">Nessuna azione.</p>';
+            };
           };
           root.querySelectorAll('#au-actions [data-row]').forEach(bindRow);
           root.querySelector('#au-add').onclick = () => {
@@ -1109,6 +1126,8 @@
         case 'camera-edit': stop(); this.cameraEditor(id); return true;
         case 'camera-open': stop(); this.cameraOpen(id); return true;
         case 'scene-new': stop(); this.sceneEditor(); return true;
+        case 'scene-edit': stop(); this.sceneEditor(id); return true;
+        case 'scene-del': stop(); UI.confirm('Eliminare la scena?', 'La scena verrà rimossa. I dispositivi e le altre scene non saranno modificati.', { danger: true, ok: 'Elimina' }).then(ok => { if (ok) { Scenes.remove(id); this.render(); UI.toast('Scena eliminata', 'ok'); } }); return true;
         case 'automation-new': stop(); this.automationEditor(); return true;
         case 'automation-edit': stop(); this.automationEditor(id); return true;
         case 'automation-del': stop(); UI.confirm('Eliminare l’automazione?', 'La regola verrà rimossa dal motore.', { danger: true, ok: 'Elimina' }).then(ok => { if (ok) { Auto.remove(id); this.render(); UI.toast('Automazione eliminata', 'ok'); } }); return true;
@@ -1122,7 +1141,7 @@
         case 'alarm-arm-menu': stop(); this.alarmArmMenu(); return true;
         case 'alarm-quick': stop(); this.alarmArmMenu(); return true;
         case 'alarm-set-code': stop(); this.alarmSetCode(); return true;
-        case 'alarm-code-reset': stop(); Store.set('settings.alarm.codeHash', C.DEFAULT_PIN_HASH); Store.set('settings.alarm.codeChanged', false); Store.journal('Sicurezza', 'Codice allarme', 'Riportato a 000000', 'warn'); UI.toast('Codice allarme = 000000', 'ok'); this.render(); return true;
+        case 'alarm-code-reset': stop(); Store.set('settings.security.pinHash', C.DEFAULT_PIN_HASH); Store.set('settings.security.pinChanged', false); Store.set('settings.security.forceSetPin', true); Store.set('settings.alarm.codeHash', C.DEFAULT_PIN_HASH); Store.set('settings.alarm.codeChanged', false); Store.journal('Sicurezza', 'Codice allarme', 'Riportato a 000000; nuovo codice richiesto', 'warn'); UI.toast('Codice riportato a 000000: imposta un nuovo codice in Sicurezza', 'ok'); this.render(); return true;
         case 'alarm-test': stop(); this.alarmTest(); return true;
         case 'alarm-events-clear': stop(); UI.confirm('Pulire gli eventi?', 'Gli eventi allarme verranno eliminati dalla vista (restano in cronologia).', { danger: true }).then(ok => { if (ok) { Store.set('settings.alarm.events', []); this.render(); } }); return true;
         case 'pin-change': stop(); this.changePinFlow(); return true;
@@ -1223,10 +1242,8 @@
       this.render();
     },
     alarmTest() {
-      UI.toast('Test sirene avviato su tutte le centrali configurate', 'ok');
-      Store.journal('Manutenzione', 'Test sirene', 'Sirene attivate per 2 secondi');
-      const bars = document.querySelectorAll('#vo-wave i');
-      if (bars.length) bars.forEach(b => b.style.height = '26px');
+      UI.toast('Simulazione locale: nessuna sirena o centrale reale è stata comandata.', 'warn', 6500);
+      Store.journal('Manutenzione', 'Simulazione allarme', 'Nessun comando inviato a una centrale reale');
     },
     factoryReset() {
       UI.confirm('Ripristino totale', 'Tutti i dati verranno eliminati: dispositivi, stanze, telecamere, scene, centrali, cronologia e impostazioni.', {
@@ -1388,7 +1405,7 @@
         const el = e.target.closest('[data-action]');
         if (el) { if (this.handleAction(el, e)) return; }
         // card dispositivo
-        const card = e.target.closest('[data-device]');
+        const card = e.target.closest('.dev-card[data-device]');
         if (card && !e.target.closest('[data-action]') && !e.target.closest('.dev-state-pill')) {
           const did = card.dataset.device;
           if (did && did !== 'preview') this.deviceOpen(did);

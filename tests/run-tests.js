@@ -39,6 +39,7 @@ function waitApp() {
   const Core = w.DifortiCore;
   const I = w.DifortiIntegrations;
   const Voice = w.DifortiVoice;
+  const Scenes = I.Scenes;
   const Store = Core.Store;
   const U = Core.U;
 
@@ -62,7 +63,7 @@ function waitApp() {
   });
 
   /* =============== 2. VISTE =============== */
-  const views = ['dashboard', 'rooms', 'devices', 'climate', 'automations', 'cameras', 'alarm', 'energy', 'assistant', 'integrations', 'brands', 'hall', 'settings', 'downloads', 'help'];
+  const views = ['dashboard', 'rooms', 'devices', 'climate', 'scenes', 'automations', 'cameras', 'alarm', 'energy', 'assistant', 'integrations', 'brands', 'hall', 'settings', 'downloads', 'help'];
   views.forEach(v => {
     test('Vista "' + v + '" si apre senza errori', () => {
       const before = errors.length;
@@ -80,6 +81,12 @@ function waitApp() {
   });
   test('Codice errato rifiutato', () => {
     assert.ok(!App.checkPin('123456'));
+  });
+  test('Dopo aver cambiato il PIN, 000000 non resta un codice di servizio', () => {
+    Store.set('settings.security.pinHash', App.hash('246810'));
+    assert.ok(App.checkPin('246810'));
+    assert.ok(!App.checkPin('000000'));
+    Store.set('settings.security.pinHash', Core.DEFAULT_PIN_HASH);
   });
   test('Il codice non è salvato in chiaro', () => {
     const raw = JSON.stringify(Store.state);
@@ -114,6 +121,16 @@ function waitApp() {
     Store.state.cameras.push({ id: 'cam_test', name: 'Telecamera ingresso', brand: 'Hikvision', room: 'room_esterno', on: true, snapshot: '', streamUrl: '', protocol: 'rtsp' });
     camId = 'cam_test';
     assert.strictEqual(Store.state.cameras.length, 1);
+  });
+  test('Creazione, esecuzione e rimozione scena', async () => {
+    const before = Store.state.scenes.length;
+    const scene = Scenes.add({ name: 'Test scena', icon: '✨', actions: [{ deviceId: lightId, cmd: 'on', payload: {} }] });
+    assert.strictEqual(Store.state.scenes.length, before + 1);
+    const result = await Scenes.run(scene.id);
+    assert.strictEqual(result.ok, true);
+    assert.strictEqual(I.Engine.find(lightId).on, true);
+    assert.strictEqual(Scenes.remove(scene.id), true);
+    assert.strictEqual(Store.state.scenes.length, before);
   });
   test('Comando ON/OFF dispositivo', async () => { });
   test('Comando accensione/spegnimento funziona', () => {
@@ -410,6 +427,30 @@ function waitApp() {
     assert.strictEqual(w.document.getElementById('modal-root').hidden, false);
     w.DifortiUI.closeModal();
     assert.strictEqual(w.document.getElementById('modal-root').hidden, true);
+  });
+  test('Editor scene: aggiunta/rimozione azione e salvataggio', () => {
+    if (!Store.state.devices.length) I.Engine.add({ name: 'Dispositivo scena test', category: 'switch' });
+    const before = Store.state.scenes.length;
+    App.sceneEditor();
+    const root = w.document.getElementById('modal-root');
+    root.querySelector('#sc-name').value = 'Scena da test';
+    const add = root.querySelector('#sc-add');
+    assert.ok(add, 'manca pulsante aggiungi azione');
+    add.click();
+    assert.strictEqual(root.querySelectorAll('#sc-actions [data-row]').length, 1);
+    const remove = root.querySelector('#sc-actions [data-row-del]');
+    assert.ok(remove, 'manca pulsante rimuovi azione');
+    remove.click();
+    assert.strictEqual(root.querySelectorAll('#sc-actions [data-row]').length, 0);
+    const addAgain = root.querySelector('#sc-add');
+    assert.ok(addAgain, 'pulsante aggiungi sparito dopo rimozione');
+    addAgain.click();
+    const save = root.querySelector('#sc-save');
+    assert.ok(save, 'manca pulsante salva scena');
+    save.click();
+    assert.strictEqual(Store.state.scenes.length, before + 1);
+    assert.strictEqual(Store.state.scenes[Store.state.scenes.length - 1].name, 'Scena da test');
+    assert.strictEqual(Store.state.scenes[Store.state.scenes.length - 1].actions.length, 1);
   });
   test('Editor nuovo dispositivo (tutte le categorie)', () => {
     w.DIFORTI_CATEGORIES.forEach(c => {

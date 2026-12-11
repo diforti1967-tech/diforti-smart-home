@@ -20,6 +20,8 @@ services:
     environment:
       TZ: Europe/Rome
       NODE_ENV: production
+      APP_USER: "${APP_USER:-diforti}"
+      APP_PASSWORD: "${APP_PASSWORD:?Copia .env.example in .env e imposta APP_PASSWORD}"
       PORT: 8080
       HOST: 0.0.0.0
       DATA_DIR: /data

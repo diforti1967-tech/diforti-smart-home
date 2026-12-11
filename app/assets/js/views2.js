@@ -100,7 +100,7 @@
     return `<div class="grid g-hero section">
       <section class="card hero-card">
         <div class="card-head"><div><div class="card-title">Assistente vocale Casa Diforti</div>
-          <div class="card-sub">Riconoscimento locale · sempre in ascolto · super sensibile</div></div>
+          <div class="card-sub">Comandi vocali nel browser · ascolto disponibile quando l’app è attiva</div></div>
           <span class="badge ${v.enabled ? 'on' : 'off'}">${v.enabled ? 'Attivo' : 'Disattivato'}</span></div>
         <div class="card-body" style="margin-top:16px">
           <div class="row" style="gap:12px">
@@ -147,7 +147,7 @@
 
     <div class="section">
       <div class="section-head"><h3>Come funziona il riconoscimento</h3></div>
-      ${UI.notice('info', `L’assistente usa il motore vocale nativo del dispositivo (Web Speech API su Safari/Chrome/Edge) con <b>elaborazione locale della logica</b>: nessun audio viene inviato ai server Diforti. La parola “Casa Diforti” attiva l’ascolto; dopo ogni comando l’assistente risponde <b>una sola volta</b> e torna in attesa, senza ripetere le risposte.`)}
+      ${UI.notice('info', `L’assistente usa le API vocali offerte dal browser: disponibilità, accuratezza e trattamento dell’audio dipendono da browser e sistema operativo; alcuni inviano l’audio al proprio servizio. Casa Diforti non riceve né archivia registrazioni. Concedi il permesso microfono e mantieni questa pagina aperta e in primo piano: i browser mobili possono sospendere l’ascolto in background o a schermo bloccato. Wake word e anti-ripetizione sono best effort, non un dispositivo always-on certificato.`)}
     </div>`;
   };
 
@@ -635,7 +635,8 @@
         <div class="card-body" style="margin-top:8px">
           <div class="list-clean">
             <li><b>RIEPILOGO-PROGETTO.md</b> — cosa è stato realizzato, numeri, verifiche</li>
-            <li><b>MANUALE-UTENTE.md</b> — uso quotidiano, assistente vocale, allarme</li>
+            <li><b>MANUALE-UTENTE.md</b> — uso quotidiano e limiti operativi</li>
+            <li><b>SCENE.md</b> — creazione, modifica, esecuzione e limiti delle scene</li>
             <li><b>GUIDA-DOCKER-DOCKGE.md</b> — lezione accurata su Docker, Dockge, volumi, immagini</li>
             <li><b>TUTORIAL-VISUAL-STUDIO-CODE.md</b> — da zero, per Mac, passo passo</li>
             <li><b>MANUALE-INSTALLAZIONE.md</b> — tutti i dispositivi</li>
@@ -662,6 +663,41 @@ Casa Diforti, mostra le telecamere</div></div>
     </div>`;
   };
 
+
+  /* ---------- SCENE ---------- */
+  Views.scenes = function () {
+    const list = Store.state.scenes || [];
+    return `<div class="section">
+      <div class="row-between" style="margin-bottom:16px">
+        <div class="section-head" style="margin:0"><h3>Scene della casa</h3><span class="sh-sub">${list.length} ${list.length === 1 ? 'scena' : 'scene'}</span></div>
+        <button class="btn btn-primary" data-action="scene-new">+ Crea scena</button>
+      </div>
+      ${list.length ? `<div class="grid g-2">${list.map(sc => `
+        <article class="card scene-card">
+          <div class="card-head">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0">
+              <div class="tile" aria-hidden="true">${U.esc(sc.icon || '✦')}</div>
+              <div><div class="card-title">${U.esc(sc.name)}</div>
+                <div class="card-sub">${(sc.actions || []).length} ${(sc.actions || []).length === 1 ? 'azione' : 'azioni'} · ${sc.lastRun ? 'ultima esecuzione ' + U.ago(sc.lastRun) + ' fa' : 'mai eseguita'}</div></div>
+            </div>
+            <button class="btn btn-primary btn-sm" data-action="scene-run" data-id="${U.esc(sc.id)}">Esegui</button>
+          </div>
+          <div class="card-body" style="margin-top:12px">
+            ${(sc.actions || []).length ? `<div class="row" style="gap:6px;flex-wrap:wrap">${sc.actions.map(a => {
+              const d = Store.state.devices.find(x => x.id === a.deviceId);
+              return `<span class="badge">${U.esc(d ? d.name : 'Dispositivo rimosso')} → ${U.esc(a.cmd || 'azione')}</span>`;
+            }).join('')}</div>` : '<p class="small muted">Questa scena non ha ancora azioni: modificala per aggiungere dispositivi.</p>'}
+          </div>
+          <div class="card-foot">
+            <button class="btn btn-ghost btn-sm" data-action="scene-edit" data-id="${U.esc(sc.id)}">Modifica</button>
+            <button class="btn btn-ghost btn-sm" data-action="scene-del" data-id="${U.esc(sc.id)}">Elimina</button>
+          </div>
+        </article>`).join('')}</div>` : UI.empty('✦', 'Nessuna scena creata',
+        'Raggruppa azioni per più dispositivi, ad esempio “Buonanotte” o “Esco di casa”, e attivale con un tocco o con il comando vocale Casa Diforti.',
+        '<button class="btn btn-primary" data-action="scene-new">Crea la prima scena</button>')}
+      <div class="section" style="margin-top:18px">${UI.notice('info', 'Le scene sono sequenze manuali: i comandi vengono inviati ai dispositivi uno alla volta. Verifica che i dispositivi siano raggiungibili prima di usarle per funzioni importanti.')}</div>
+    </div>`;
+  };
 
   /* ---------- AUTOMAZIONI ---------- */
   Views.automations = function () {

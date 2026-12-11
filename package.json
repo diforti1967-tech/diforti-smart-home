@@ -13,7 +13,7 @@
     "test": "node tests/run-tests.js",
     "zip": "bash scripts/make-zip.sh",
     "docker:build": "docker build -t diforti-smart-home:12.0.0 .",
-    "docker:run": "docker run -d --name diforti-smart-home --restart unless-stopped -p 8080:8080 -v diforti-data:/data diforti-smart-home:12.0.0",
+    "docker:run": "docker run -d --name diforti-smart-home --restart unless-stopped -p 8080:8080 -e \"APP_USER=${APP_USER:-diforti}\" -e \"APP_PASSWORD=${APP_PASSWORD:?set APP_PASSWORD}\" -v diforti-data:/data diforti-smart-home:12.0.0",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down",
     "docker:logs": "docker compose logs -f",

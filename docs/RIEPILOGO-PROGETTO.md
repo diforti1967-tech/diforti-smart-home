@@ -9,34 +9,29 @@
 |---|---|---|
 | App professionale, grafica digitale di alto livello | ✅ | `app/` — design system completo, 3 temi, 4 accenti |
 | Visualizzazione ad alto livello | ✅ | dashboard con KPI, clima, sicurezza, energia, stanze |
-| Assistente vocale originale, sempre attivo, super sensibile | ✅ | `voice.js` — wake word, guadagno 1,9×, calibrazione |
-| L'assistente **non risponde in continuazione** | ✅ | anti-eco, anti-ripetizione 6 s, una risposta per comando |
-| Gestione Tuya con impostazione e configurazione | ✅ | `integrations.js` + `server/index.js` (HMAC-SHA256) |
-| Gestione Shelly | ✅ | Gen1 HTTP, Gen2/Gen3 RPC, discovery LAN |
-| Modulo credenziali con controllo totale dei dispositivi | ✅ | Integrazioni + modulo dispositivo a 4 schede |
-| Controllo approfondito e configurazione senza limiti | ✅ | 25 categorie, tutti i campi tecnici, verifica, firmware |
-| Termostato grafico professionale | ✅ | quadrante SVG, 51 tacche, programmazione settimanale |
-| Compatibile con i migliori sistemi smart home | ✅ | 214 marchi, Matter, KNX, Modbus, MQTT, HA, Alexa, Google, HomeKit |
-| Come configurare e aggiornare ogni dispositivo | ✅ | `docs/COMPATIBILITA-MARCHE.md` + vista Manutenzione |
-| Modulo per modificare la grafica delle schede | ✅ | 8 stili per dispositivo + anteprima live |
-| Moduli per inserire ogni tipo di dispositivo | ✅ | telecamere, sensori, centrale allarme, serrature, meter… |
-| **Le centrali di allarme le inserisce l'utente** | ✅ | nessuna centrale predefinita, modulo `panelEditor` |
-| Tutte le marche mondiali | ✅ | `brands.js` — 214 produttori in 15 categorie |
-| Assistente attivato parlando “Casa Diforti” | ✅ | wake word con varianti |
-| Disinserimento allarme con codice 000000 | ✅ | vocale + tastierino, codice separato |
-| Nuovo codice nelle impostazioni | ✅ | Impostazioni → Sicurezza |
-| Dopo un reset il codice resta **000000** e viene chiesto il nuovo | ✅ | `resetSettingsKeepData()` + `pinSetupModal()` |
-| Aggiornamenti senza perdere dati | ✅ | migrazioni additive + backup JSON |
-| Spegnimento schermata con ora, data e nome | ✅ | screensaver |
-| Test prima della consegna | ✅ | 82 test app + 31 test server, tutti superati |
-| ZIP scaricabile per smartphone/tablet/PC/Mac/iOS | ✅ | `downloads/` + link raw GitHub |
-| Manuale passo passo | ✅ | 6 documenti in `docs/` |
-| Docker + volume + immagine + Dockge | ✅ | `Dockerfile`, compose, stack Dockge + lezione |
-| Cronologia con modifiche ed eliminazioni | ✅ | vista Registro, filtro, CSV, eliminazione |
-| Visual Studio Code, tutorial per Mac | ✅ | `.vscode/` + `TUTORIAL-VISUAL-STUDIO-CODE.md` |
-| Video tutorial | ✅ | `VIDEO-TUTORIAL.md` (sceneggiatura completa) |
-| Progetto Visual Studio / VB.NET | ✅ | `windows-vbnet/` soluzione pronta |
-| Compatibilità iPhone ultima generazione | ✅ | PWA installabile, `manifest` + `sw.js` |
+| Interfaccia e dashboard | ✅ | PWA responsive; la resa dipende da browser e dispositivo |
+| Assistente vocale | ⚠️ | Wake word e anti-ripetizione best effort; necessita permessi e pagina attiva |
+| Tuya OpenAPI | ✅ | Integrazione server HMAC; richiede account/progetto Tuya valido |
+| Shelly | ✅ | Endpoint LAN per famiglie supportate; verifica modello/firmware prima dell’uso |
+| Modulo device | ✅ | Anagrafica ampia; comando reale disponibile solo tramite adapter operativo |
+| Termostato grafico | ✅ | Quadrante SVG e controlli UI; supporto fisico dipende dall’integrazione |
+| Altri ecosistemi e catalogo marche | ⚠️ | 214 produttori catalogati, non tutti controllabili: adapter non universali |
+| Scene | ✅ | Vista dedicata, CRUD ed esecuzione sequenziale; testata in jsdom |
+| Telecamere | ⚠️ | Anagrafica e URL; RTSP/ONVIF non equivalgono a playback universale |
+| Centrali di allarme | ⚠️ | Inserimento manuale solo anagrafico; nessun controllo hardware/certificazione |
+| Codice locale | ⚠️ | PIN iniziale 000000; cambiarlo. Non sostituisce autenticazione del server |
+| Reset impostazioni | ✅ | Ripristina 000000 e chiede di impostare un nuovo codice |
+| Migrazioni e backup | ✅ | Migrazioni additive e backup JSON; conserva i dati nei test |
+| Screensaver | ✅ | Mostra ora, data, nome e stato |
+| Test automatici | ✅ | 86 test UI + 33 test server superati; non certificano hardware/integrazioni live |
+| ZIP | ✅ | Archivi generati in `downloads/`; GitHub richiede pubblicazione per link remoti |
+| Manuali | ✅ | Guide e tutorial testuali in `docs/` |
+| Docker/Dockge | ✅ | Dockerfile, compose e auth Basic configurabile; Docker daemon non disponibile nel test |
+| Registro | ✅ | Cronologia locale, filtro, export CSV |
+| Visual Studio Code | ✅ | Configurazione workspace e tutorial Mac |
+| Video tutorial | ⚠️ | È inclusa una sceneggiatura, non un video registrato |
+| Visual Studio / VB.NET | ⚠️ | Progetto sorgente incluso; build Windows non verificata qui |
+| iOS / Android / desktop | ⚠️ | PWA installabile nei browser compatibili, non app nativa firmata |
 
 ---
 
@@ -51,7 +46,7 @@
 | Marchi censiti | 214 |
 | Stili grafici scheda | 8 |
 | Endpoint del server | 12 |
-| Test superati | 82 app + 31 server |
+| Test superati | 86 app + 33 server |
 | Pacchetto completo | 200 KB (ZIP) |
 
 ---

@@ -20,6 +20,7 @@
 14. Schermata e screensaver
 15. Backup e aggiornamenti
 16. Domande frequenti
+17. Scene della casa
 
 ---
 
@@ -29,7 +30,7 @@ Al primo avvio l'app chiede di **impostare il codice di sicurezza**.
 
 - Codice predefinito: **000000**
 - Puoi mantenere `000000` (pulsante *Mantieni 000000*) e cambiarlo dopo.
-- Il codice viene salvato come **hash**, mai in chiaro.
+- Il codice non viene memorizzato letteralmente in chiaro nello stato locale; l’hash leggero non è una protezione crittografica forte e non sostituisce l’autenticazione dell’account o del server.
 - **Dopo un ripristino delle impostazioni il codice torna sempre a 000000** e l'app
   chiede automaticamente di impostarne uno nuovo.
 
@@ -117,7 +118,10 @@ Hikvision, Dahua, Axis, Reolink, Tapo, Imou, Ezviz, UniFi.
 
 ## 6. Centrale di allarme (la inserisci tu)
 
-> **Questa piattaforma non crea centrali di esempio.** Le centrali le inserisci tu.
+> **Questa piattaforma non crea centrali di esempio.** Le centrali le inserisci tu come anagrafica.
+> Al momento non è incluso un driver certificato per comandare centrali reali: stato allarme e test sirene
+> sono simulazioni locali. Non usare questa app come sistema di sicurezza e non affidarle l’inserimento
+> o disinserimento reale del tuo impianto.
 
 ### Inserire una centrale
 **Allarme → + Centrale**, oppure dal riquadro *Nessuna centrale inserita*:
@@ -134,24 +138,20 @@ Hikvision, Dahua, Axis, Reolink, Tapo, Imou, Ezviz, UniFi.
 | Numero di serie | … |
 | Note | codici installatore, schede, contatti |
 
-Le centrali inserite compaiono con stato online, pulsanti ⚙ (modifica) e ✕ (elimina).
-Ogni operazione è registrata in cronologia.
+Le centrali inserite compaiono nell’elenco per consultazione/modifica/eliminazione. Il campo stato
+è un dato locale e non è un controllo di reachability. Ogni operazione è registrata in cronologia.
 
 ### Zone e sensori
 **+ Zona**: nome, tipo (movimento, contatto porta/finestra, perimetrale, fumo, acqua,
 vibrazione, sirena, tastiera), numero zona, collegamento opzionale a un dispositivo smart.
 
-### Inserimento / disinserimento
-- **Inserisci allarme** → Totale / Parziale / Notte → codice
-- **Disinserisci** → codice
-- **Tastierino** in fondo alla pagina (C = cancella, ✓ = conferma)
-- **Voce**: `Casa Diforti, disinserisci l'allarme 000000`
-
-Codice errato = nessun cambio di stato, evento registrato come tentativo.
+### Simulazione interfaccia (solo locale)
+La schermata consente di provare i flussi di selezione e tastierino. Un’azione modifica soltanto i dati
+locali dell’app: non invia comandi a una centrale, sensore o sirena reale. “Simula test” non attiva
+hardware. Non usare questi pulsanti per proteggere persone o proprietà.
 
 ### Eventi
-Ogni inserimento, disinserimento, test sirene e tentativo errato viene registrato
-con data/ora e livello (info / warn / alarm). Pulsante *Pulisci* per svuotare la vista.
+Gli eventi mostrati sono registrazioni locali dei flussi UI, non eventi verificati dalla centrale reale.
 
 ---
 
@@ -172,9 +172,10 @@ Il prezzo €/kWh si imposta in **Impostazioni → Generale**.
 Di’ **“Casa Diforti”**. Varianti accettate:
 `casa diforti`, `ok casa diforti`, `ehi casa diforti`, `hey casa diforti`, `casa di forti`.
 
-L'assistente è **sempre in ascolto** (se attivo) e **super sensibile**:
-guadagno 1,9×, soppressione rumore, cancellazione eco, calibrazione automatica del rumore
-di fondo nei primi 1,5 secondi.
+L’ascolto continuo è subordinato alle API e ai permessi del browser. La pagina deve rimanere aperta
+in primo piano; iOS/Android possono sospenderla quando è in background o a schermo bloccato. La soglia
+e il guadagno non garantiscono un riconoscimento accurato in ogni stanza o dispositivo. Non è un
+assistente always-on autonomo.
 
 ### Risponde una sola volta
 - Dopo la risposta torna in attesa senza ripetere
@@ -190,8 +191,8 @@ di fondo nei primi 1,5 secondi.
 | Casa Diforti, spegni tutte le luci | spegne tutte le luci e prese |
 | Casa Diforti, imposta il termostato a 21 gradi | setpoint 21 °C |
 | Casa Diforti, che temperatura c'è in casa? | legge i sensori |
-| Casa Diforti, inserisci l'allarme | inserisce |
-| Casa Diforti, disinserisci l'allarme 000000 | disinserisce con codice |
+| Casa Diforti, inserisci l'allarme | cambia lo stato dimostrativo locale dopo conferma |
+| Casa Diforti, disinserisci l'allarme 000000 | cambia lo stato dimostrativo locale; non comanda centrali fisiche |
 | Casa Diforti, imposta il codice 123456 | cambia PIN e codice allarme |
 | Casa Diforti, quanta energia ho consumato oggi? | report energia |
 | Casa Diforti, che tempo fa? | meteo Orzinuovi |
@@ -208,8 +209,9 @@ ascolto continuo, risposta parlata, una risposta per comando.
 
 **Test**: pulsante *Test riconoscimento* esegue 6 controlli interni.
 
-> Il riconoscimento usa il motore vocale del dispositivo (Safari/Chrome/Edge).
-> La logica è tutta locale: nessun audio inviato ai server Diforti.
+> Il riconoscimento usa l’API del browser/sistema. Il browser o il sistema operativo può inoltrare l’audio
+> al proprio servizio: verifica privacy e condizioni del produttore. Casa Diforti non salva registrazioni.
+> Supporto, wake word e anti-ripetizione sono best effort e dipendono dal browser.
 
 ---
 
