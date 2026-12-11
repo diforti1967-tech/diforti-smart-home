@@ -1,5 +1,10 @@
-# COMPATIBILITÀ E MARCHE
-**Casa Diforti v12.0.0** · 214 marchi censiti · by Diforti Giuseppe · Orzinuovi (BS)
+# CATALOGO MARCHE E MATRICE DI COMPATIBILITÀ
+**Casa Diforti v12.0.0** · marchi catalogati (non equivalgono a driver) · by Diforti Giuseppe · Orzinuovi (BS)
+
+> **Importante:** il catalogo aiuta a compilare le schede e a identificare protocolli. Non certifica
+> ogni modello e non significa che ogni marca sia già controllabile dall’app. I collegamenti effettivamente
+> implementati sono Tuya OpenAPI e Shelly, con limiti specifici per firmware e rete. Per gli altri sistemi
+> occorre sviluppare e collaudare un adapter specifico; non inserire credenziali reali finché non esiste.
 
 ---
 
@@ -7,19 +12,15 @@
 
 | Modalità | Come funziona | Quando usarla |
 |---|---|---|
-| **Tuya OpenAPI** | firma HMAC-SHA256 lato server, token OAuth | dispositivi Tuya / Smart Life |
-| **Shelly LAN** | HTTP diretto (`/status`, `/rpc/...`) | Shelly Gen1/Gen2/Gen3 |
-| **IP diretto / snapshot** | URL HTTP dell'apparato | telecamere, NVR, gateway |
-| **MQTT** | pubblicazione/sottoscrizione di topic | Home Assistant, Zigbee2MQTT, Tasmota |
-| **Matter / Thread** | standard CSA | dispositivi nuovi, multi-ecosistema |
-| **KNX** | gateway IP, gruppi | impianti professionali |
-| **Modbus TCP** | registri | caldaie, inverter, meter, PLC |
-| **Manuale** | inserimento dati + controllo dalla piattaforma | qualsiasi apparato non integrabile |
+| **Tuya OpenAPI** | firma HMAC-SHA256 lato server e token; richiede un progetto Tuya valido e configurato | dispositivi associati all’account/progetto Tuya supportato |
+| **Shelly LAN** | richieste HTTP locali per endpoint Gen1/Gen2; reachability e autenticazione dipendono dal modello | dispositivi Shelly compatibili sulla stessa rete |
+| **IP diretto / snapshot** | campi anagrafici URL; non equivale a supporto streaming universale | registrazione di telecamere, NVR e gateway |
+| **MQTT / Matter / KNX / Modbus / HA / Alexa / HomeKit** | identificativi e schermate di configurazione/ponte in parte dimostrativi; non sono driver bidirezionali completi | richiedono sviluppo e verifica di adapter specifici |
+| **Manuale** | inserimento metadati; i comandi sono locali/dimostrativi salvo adapter operativo | inventario di dispositivi senza integrazione disponibile |
 
-Ogni dispositivo inserito riceve automaticamente la **mappatura** verso:
-Home Assistant (`light.diforti_...`), MQTT (`diforti/light/.../state`),
-Matter (device type + cluster), Alexa, Google Home, HomeKit.
-La vedi nel dettaglio dispositivo.
+La piattaforma può mostrare identificativi/mappature informative per alcuni bridge; la generazione
+di un identificativo non crea da sola una connessione, una pubblicazione MQTT o un’associazione
+con Home Assistant, Matter, Alexa, Google Home o HomeKit.
 
 ---
 
@@ -56,8 +57,10 @@ La vedi nel dettaglio dispositivo.
 
 ## 4. Centrali di allarme (le inserisci tu)
 
-> La piattaforma **non crea centrali di esempio**. Inserisci marca, modello, zone,
-> partizioni, protocollo e IP della tua centrale reale dal modulo *Allarme → + Centrale*.
+> La piattaforma **non crea centrali di esempio**. Il modulo consente di registrare marca e dettagli
+> della centrale, ma non contiene driver certificati per le centrali elencate. Lo stato Inserito/Disinserito
+> e il test sirene sono locali/dimostrativi: non comandano hardware reale. Non usarlo come sistema di
+> sicurezza e non sostituire mai la centrale approvata dell’impianto.
 
 | Marca | Modelli tipici | Canale |
 |---|---|---|

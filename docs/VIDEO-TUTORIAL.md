@@ -47,9 +47,9 @@ by Diforti Giuseppe · Orzinuovi (BS) · 379 1990551
 **Testo a schermo:** `Tuya · Shelly · Matter · KNX · 214 marchi`
 
 **Voce:**
-> «Casa Diforti gestisce luci, prese, termostati, telecamere, sensori e centrali di allarme
-> di qualsiasi marca. Funziona su iPhone, iPad, Mac, Windows e Android.
-> Tutto in un'unica interfaccia, in italiano, senza abbonamenti.»
+> «Casa Diforti offre un’interfaccia per dispositivi e stanze; Tuya OpenAPI e alcuni dispositivi
+> Shelly dispongono di adapter. Il catalogo elenca molte marche, ma non garantisce il controllo di
+> ogni modello. La PWA si può installare su browser compatibili di iPhone, iPad, Mac, Windows e Android.»
 
 ---
 
@@ -95,7 +95,7 @@ by Diforti Giuseppe · Orzinuovi (BS) · 379 1990551
 
 **Mostra:** pulsante microfono, overlay con l'orbita luminosa, onda audio, risposta.
 
-**Testo a schermo:** `Wake word: “Casa Diforti” · sempre in ascolto · risponde una sola volta`
+**Testo a schermo:** `Wake word: “Casa Diforti” · richiede microfono e pagina attiva · best effort`
 
 **Da mostrare in sequenza:**
 1. «Casa Diforti» → l'orbita si illumina
@@ -105,9 +105,9 @@ by Diforti Giuseppe · Orzinuovi (BS) · 379 1990551
 5. Pausa di 3 secondi senza parlare → **l'assistente non parla**: dimostra che non risponde in continuazione
 
 **Voce:**
-> «L'assistente è sempre in ascolto, con una sensibilità altissima: rileva la voce anche a distanza.
-> La parola di attivazione è “Casa Diforti”. Dopo ogni comando risponde una sola volta
-> e torna in attesa. Non ripete, non interrompe, non parla sopra di te.»
+> «L’assistente vocale usa le API messe a disposizione dal browser. Concedi il microfono e mantieni
+> la pagina attiva: i browser possono sospendere l’ascolto in background. Wake word e anti-ripetizione
+> sono best effort; verifica anche le impostazioni privacy del browser.»
 
 ---
 
@@ -242,13 +242,13 @@ Test: 77/77 superati
 18. iPhone: aggiunta alla Home
 
 ### Frasi brevi da usare come sottotitoli
-- «214 marchi supportati»
-- «Assistente sempre in ascolto»
-- «Risponde una sola volta»
-- «La centrale di allarme la inserisci tu»
-- «Il codice dopo il reset torna a 000000»
-- «Download sempre disponibile su GitHub Releases»
-- «77 test automatici superati»
+- «214 marchi catalogati; la compatibilità reale dipende dai driver e dal modello»
+- «Ascolto vocale best effort quando la pagina è attiva»
+- «Filtro anti-ripetizione»
+- «Puoi inserire l’anagrafica della tua centrale; non è un driver hardware»
+- «Dopo il reset il PIN torna a 000000»
+- «Archivio ZIP locale in downloads/»
+- «86 test UI e 33 test server superati; non sono test su hardware reale»
 
 ### Musica
 Base strumentale soft, volume al 15% sotto la voce, dissolvenza finale.

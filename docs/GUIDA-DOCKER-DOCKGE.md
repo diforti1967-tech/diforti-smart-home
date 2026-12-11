@@ -244,11 +244,16 @@ curl http://localhost:8080/api/health
 
 ```bash
 cp .env.example .env
-# modifica .env se vuoi cambiare porta o mettere Tuya
+# obbligatorio: imposta APP_PASSWORD con una password lunga e unica in .env
 docker compose up -d --build
 docker compose ps
 docker compose logs -f
 ```
+
+L’interfaccia e gli endpoint richiedono HTTP Basic Auth (`APP_USER` / `APP_PASSWORD`); il controllo
+salute Docker `/api/health` resta pubblico. Basic Auth su HTTP **non cifra** credenziali e traffico:
+per accesso da reti non fidate usa HTTPS tramite reverse proxy/VPN e firewall; non inoltrare la porta
+8080 direttamente su Internet.
 
 File `docker-compose.yml` (estratto):
 ```yaml
@@ -265,6 +270,8 @@ services:
       - ./downloads:/app/downloads:ro
     environment:
       TZ: Europe/Rome
+      APP_USER: "${APP_USER:-diforti}"
+      APP_PASSWORD: "${APP_PASSWORD:?Imposta APP_PASSWORD nel file .env}"
       DATA_DIR: /data
       TUYA_CLIENT_ID: "${TUYA_CLIENT_ID:-}"
       TUYA_CLIENT_SECRET: "${TUYA_CLIENT_SECRET:-}"
@@ -296,9 +303,10 @@ docker compose down -v   # rimuove anche il volume (PERDI I DATI)
 5. Incolla il contenuto di **`docker-compose.dockge.yml`** (incluso nello ZIP)
 6. Se il progetto NON è nella cartella dello stack, sostituisci `build: .`
    con l'immagine già costruita: `image: diforti-smart-home:12.0.0`
-7. Clicca **Deploy**
-8. Dockge mostra i log; attendi `CASA DIFORTI — Diforti Smart Home v12.0.0`
-9. Apri `http://IP-server:8080`
+7. Imposta `APP_PASSWORD` nelle variabili d’ambiente dello stack (una password lunga e unica; `APP_USER` è opzionale)
+8. Clicca **Deploy**
+9. Dockge mostra i log; attendi `CASA DIFORTI — Diforti Smart Home v12.0.0`
+10. Apri `http://IP-server:8080`; il browser chiede username/password (predefinito `diforti` + la password scelta)
 
 ### Metodo B — caricare lo ZIP
 1. Scompatta `diforti-docker-dockge.zip` in `/opt/stacks/diforti-smart-home`

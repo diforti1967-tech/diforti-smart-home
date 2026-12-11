@@ -3,40 +3,34 @@
 
 ---
 
-## Il problema
+## Come ottenere i file
 
-Le chat AI non possono trasferire file: non esiste un meccanismo di download diretto
-dall'interfaccia di conversazione. Non è una limitazione dell'AI in sé, è il modo in cui
-funzionano le chat. Quando un link "non parte", di solito è perché il file non è
-realmente ospitato da nessuna parte raggiungibile dal browser.
-
-## La soluzione adottata
-
-I file sono **fisicamente dentro il progetto** e vengono pubblicati su **GitHub Releases**.
-Quel link funziona sempre: è un server HTTP pubblico, non una chat.
-
-Sono disponibili **cinque canali** indipendenti. Se uno non funziona, gli altri sì.
+In questo workspace gli archivi ZIP sono stati generati localmente e verificati. Sono presentati
+come file scaricabili allegati al progetto. Gli URL GitHub elencati più sotto sono validi solo se
+il relativo branch contiene i file pubblicati; una Release va creata separatamente. Non posso
+promettere disponibilità remota o che un download funzioni in ogni browser/rete.
 
 ---
 
-## Canale 1 — Cartella `downloads/` del progetto (sempre)
+## File inclusi nel workspace
 
-Nello ZIP del progetto c'è la cartella:
+Gli archivi aggiornati si trovano in `downloads/` del progetto corrente:
 
 ```
 downloads/
-├── diforti-smart-home.zip          progetto completo
-├── diforti-docker-dockge.zip       solo Docker/Dockge
-└── diforti-manuali.zip             manuali e tutorial
+├── diforti-smart-home.zip
+├── diforti-docker-dockge.zip
+├── diforti-manuali.zip
+└── SHA256SUMS.txt
 ```
 
-Nel repository GitHub i file sono anche direttamente scaricabili dalla pagina
-`downloads/` con il pulsante **Download raw file**.
+Il pacchetto progetto esclude gli altri ZIP per evitare archivi annidati. Ogni archivio è disponibile
+separatamente come file del workspace; gli hash permettono di verificare che il download sia integro.
 
-## Canale 2 — Link diretti dal repository GitHub (sempre attivi)
+## Pubblicazione su GitHub (facoltativa)
 
-I tre ZIP sono **committati nel repository**: il download parte da un server HTTP pubblico,
-non da una chat. Questo è il metodo più affidabile.
+Dopo commit/push degli archivi o caricamento degli allegati in una Release, puoi usare questi URL.
+Prima della pubblicazione possono restituire 404 o mostrare una versione precedente.
 
 ```
 https://github.com/diforti1967-tech/diforti-smart-home/raw/main/downloads/diforti-smart-home.zip
@@ -58,7 +52,7 @@ https://github.com/diforti1967-tech/diforti-smart-home/tree/main/downloads
 
 ## Canale 3 — ZIP generato da GitHub (repository intero)
 
-Un solo link, nessun file caricato a mano, sempre aggiornato con il ramo `main`:
+Un link ZIP generato da GitHub (disponibile se il repository/branch è pubblico):
 
 ```
 https://codeload.github.com/diforti1967-tech/diforti-smart-home/zip/refs/heads/main
@@ -93,9 +87,9 @@ Con GitHub CLI:
 gh release create v12.0.0 downloads/*.zip --title "Casa Diforti 12.0.0" --notes "Pacchetto completo"
 ```
 
-> Nota: in alcuni ambienti la rete permette `github.com` ma non `uploads.github.com`
-> (il dominio usato per gli allegati delle release). Per questo i pacchetti sono anche
-> **dentro il repository**: i link raw funzionano sempre.
+> Nota: una Release o un upload GitHub dipende da permessi, rete e pubblicazione del repository.
+> Questa procedura va eseguita dopo aver aggiornato il branch; non sostituisce il download degli
+> archivi locali forniti nel workspace.
 
 ---
 
@@ -201,7 +195,7 @@ Senza GitHub CLI: repository → **Releases** → **Draft a new release** → ca
 | Situazione | Cosa fare |
 |---|---|
 | Devi solo usare l'app | apri l'URL del server, installa come PWA |
-| Vuoi il codice | GitHub Releases o `downloads/` |
+| Vuoi il codice | archivio `diforti-smart-home.zip` fornito nel workspace |
 | Devi installare con Docker | `diforti-docker-dockge.zip` + guida |
-| Il link dalla chat non parte | **usa il link raw del repository** o lo ZIP di GitHub |
+| Vuoi un URL GitHub | pubblica prima i file nel branch o crea una Release |
 | Vuoi aggiornare | `git pull` oppure nuovo ZIP + `docker compose up -d --build` |

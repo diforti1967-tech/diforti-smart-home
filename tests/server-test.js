@@ -12,6 +12,12 @@ const path = require('path');
 const PORT = 8099;
 const BASE = 'http://127.0.0.1:' + PORT;
 const DATA = path.join(os.tmpdir(), 'diforti-test-' + Date.now());
+const plainFetch = global.fetch;
+global.fetch = async (input, options = {}) => {
+  const headers = new Headers(options.headers || {});
+  if (String(input).startsWith(BASE)) headers.set('Authorization', 'Basic ' + Buffer.from('diforti:test-password').toString('base64'));
+  return plainFetch(input, Object.assign({}, options, { headers }));
+};
 
 const results = [];
 const ok = (name, cond, detail) => results.push({ name, ok: !!cond, detail });
@@ -20,7 +26,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function startServer() {
   const p = spawn(process.execPath, ['server/index.js'], {
     cwd: path.resolve(__dirname, '..'),
-    env: Object.assign({}, process.env, { PORT: String(PORT), DATA_DIR: DATA }),
+    env: Object.assign({}, process.env, { PORT: String(PORT), DATA_DIR: DATA, APP_USER: 'diforti', APP_PASSWORD: 'test-password' }),
     stdio: ['ignore', 'pipe', 'pipe']
   });
   p.stdout.on('data', () => { });
@@ -37,6 +43,10 @@ function startServer() {
     ok('GET /api/health risponde', h.ok === true);
     ok('health contiene versione e proprietario', h.version === '12.0.0' && h.owner === 'Diforti Giuseppe');
     ok('health elenca la città', /Orzinuovi/.test(h.city));
+    const noAuth = await plainFetch(BASE + '/');
+    ok('Interfaccia protetta senza credenziali', noAuth.status === 401 && !!noAuth.headers.get('www-authenticate'));
+    const withAuth = await fetch(BASE + '/');
+    ok('Interfaccia accessibile con credenziali valide', withAuth.status === 200);
 
     /* info */
     const info = await fetch(BASE + '/api/info').then(r => r.json());
