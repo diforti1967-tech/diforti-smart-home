@@ -150,14 +150,22 @@ npm run test:server    # endpoint del server
 
 ## 7. Download
 
-I pacchetti **non dipendono dalla chat**: sono nel repository e su GitHub Releases.
+I pacchetti **non dipendono dalla chat**: sono dentro il repository, quindi scaricabili con un
+semplice link HTTP in qualunque momento e da qualunque dispositivo.
 
-- `downloads/diforti-smart-home.zip` — progetto completo
-- `downloads/diforti-docker-dockge.zip` — solo Docker/Dockge
-- `downloads/diforti-manuali.zip` — manuali e tutorial
-- GitHub: `https://github.com/diforti1967-tech/diforti-smart-home/releases/latest`
+| Pacchetto | Link diretto |
+|---|---|
+| Progetto completo | `https://github.com/diforti1967-tech/diforti-smart-home/raw/main/downloads/diforti-smart-home.zip` |
+| Docker / Dockge | `https://github.com/diforti1967-tech/diforti-smart-home/raw/main/downloads/diforti-docker-dockge.zip` |
+| Manuali | `https://github.com/diforti1967-tech/diforti-smart-home/raw/main/downloads/diforti-manuali.zip` |
+| ZIP dell'intero repository | `https://codeload.github.com/diforti1967-tech/diforti-smart-home/zip/refs/heads/main` |
 
-Vedi `docs/DOWNLOAD-E-INSTALLAZIONE.md` per la soluzione completa al problema del download.
+Cartella con tutti i file e il pulsante *Download raw file*:
+`https://github.com/diforti1967-tech/diforti-smart-home/tree/main/downloads`
+
+Se un collegamento viene bloccato dal browser, gli altri funzionano: i pacchetti esistono in
+**due posti indipendenti** (server locale `downloads/` e repository GitHub).
+Dettagli completi: `docs/DOWNLOAD-E-INSTALLAZIONE.md`.
 
 ---
 

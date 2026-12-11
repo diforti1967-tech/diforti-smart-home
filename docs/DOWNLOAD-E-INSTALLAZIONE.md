@@ -15,7 +15,7 @@ realmente ospitato da nessuna parte raggiungibile dal browser.
 I file sono **fisicamente dentro il progetto** e vengono pubblicati su **GitHub Releases**.
 Quel link funziona sempre: è un server HTTP pubblico, non una chat.
 
-Sono disponibili **quattro canali** indipendenti. Se uno non funziona, gli altri sì.
+Sono disponibili **cinque canali** indipendenti. Se uno non funziona, gli altri sì.
 
 ---
 
@@ -33,39 +33,69 @@ downloads/
 Nel repository GitHub i file sono anche direttamente scaricabili dalla pagina
 `downloads/` con il pulsante **Download raw file**.
 
-## Canale 2 — GitHub Releases (link permanente)
+## Canale 2 — Link diretti dal repository GitHub (sempre attivi)
 
-Apri nel browser:
-
-```
-https://github.com/diforti1967-tech/diforti-smart-home/releases/latest
-```
-
-Sulla pagina trovi gli asset. Clicca sul nome del file `.zip`: il download parte subito.
-Questo è il metodo **più affidabile** e non dipende da nessuna AI.
-
-Link diretti (sostituisci la versione se diversa):
+I tre ZIP sono **committati nel repository**: il download parte da un server HTTP pubblico,
+non da una chat. Questo è il metodo più affidabile.
 
 ```
-https://github.com/diforti1967-tech/diforti-smart-home/releases/download/v12.0.0/diforti-smart-home.zip
-https://github.com/diforti1967-tech/diforti-smart-home/releases/download/v12.0.0/diforti-docker-dockge.zip
-https://github.com/diforti1967-tech/diforti-smart-home/releases/download/v12.0.0/diforti-manuali.zip
+https://github.com/diforti1967-tech/diforti-smart-home/raw/main/downloads/diforti-smart-home.zip
+https://github.com/diforti1967-tech/diforti-smart-home/raw/main/downloads/diforti-docker-dockge.zip
+https://github.com/diforti1967-tech/diforti-smart-home/raw/main/downloads/diforti-manuali.zip
 ```
 
-## Canale 3 — Git clone (per chi ha Git)
+Se il browser apre il file invece di scaricarlo, aggiungi `?raw=1` oppure usa:
+
+```
+https://raw.githubusercontent.com/diforti1967-tech/diforti-smart-home/main/downloads/diforti-smart-home.zip
+```
+
+Pagina con tutti i file e il pulsante **Download raw file**:
+
+```
+https://github.com/diforti1967-tech/diforti-smart-home/tree/main/downloads
+```
+
+## Canale 3 — ZIP generato da GitHub (repository intero)
+
+Un solo link, nessun file caricato a mano, sempre aggiornato con il ramo `main`:
+
+```
+https://codeload.github.com/diforti1967-tech/diforti-smart-home/zip/refs/heads/main
+```
+
+oppure, dal browser:
+
+```
+https://github.com/diforti1967-tech/diforti-smart-home/archive/refs/heads/main.zip
+```
+
+## Canale 4 — Git clone
 
 ```bash
 git clone https://github.com/diforti1967-tech/diforti-smart-home.git
 cd diforti-smart-home
 ```
-Hai tutto il progetto, sempre aggiornabile con `git pull`.
+Tutto il progetto, aggiornabile con `git pull`.
 
-## Canale 4 — Download ZIP del repository
+## Canale 5 — GitHub Releases (facoltativo)
+
+Se in futuro carichi i pacchetti anche come Release:
 
 ```
-https://github.com/diforti1967-tech/diforti-smart-home/archive/refs/heads/main.zip
+https://github.com/diforti1967-tech/diforti-smart-home/releases
 ```
-GitHub genera lo ZIP al volo.
+
+Procedura: repository → **Releases** → **Draft a new release** → allega i tre ZIP → **Publish**.
+Con GitHub CLI:
+
+```bash
+gh release create v12.0.0 downloads/*.zip --title "Casa Diforti 12.0.0" --notes "Pacchetto completo"
+```
+
+> Nota: in alcuni ambienti la rete permette `github.com` ma non `uploads.github.com`
+> (il dominio usato per gli allegati delle release). Per questo i pacchetti sono anche
+> **dentro il repository**: i link raw funzionano sempre.
 
 ---
 
@@ -173,5 +203,5 @@ Senza GitHub CLI: repository → **Releases** → **Draft a new release** → ca
 | Devi solo usare l'app | apri l'URL del server, installa come PWA |
 | Vuoi il codice | GitHub Releases o `downloads/` |
 | Devi installare con Docker | `diforti-docker-dockge.zip` + guida |
-| Il link dalla chat non parte | **usa GitHub Releases**: funziona sempre |
+| Il link dalla chat non parte | **usa il link raw del repository** o lo ZIP di GitHub |
 | Vuoi aggiornare | `git pull` oppure nuovo ZIP + `docker compose up -d --build` |

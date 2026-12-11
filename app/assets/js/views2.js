@@ -567,7 +567,8 @@
   Views.downloads = function () {
     const base = (window.DIFORTI_ENV && window.DIFORTI_ENV.downloadBase) || './downloads/';
     const files = (window.DIFORTI_ENV && window.DIFORTI_ENV.downloadFiles) || [];
-    const repo = (window.DIFORTI_ENV && window.DIFORTI_ENV.repoUrl) || 'https://github.com/diforti1967-tech/diforti-smart-home';
+    const env = window.DIFORTI_ENV || {};
+    const repo = env.repoUrl || 'https://github.com/diforti1967-tech/diforti-smart-home';
     return `<div class="section">
       <div class="section-head"><h3>Cartella download</h3><span class="sh-sub">Tutto il progetto in un unico posto</span></div>
       ${UI.notice('ok', `Questa è la cartella download ufficiale. I file sono ospitati <b>direttamente nel progetto e su GitHub Releases</b>: il download non dipende da limitazioni della chat AI e funziona da PC, Mac, iPhone, iPad e Android.`)}
@@ -582,9 +583,13 @@
               `<div class="dl-card"><div class="d-ico">⭳</div><div style="flex:1"><div class="d-name">diforti-smart-home.zip</div><div class="d-meta">Pacchetto completo del progetto</div></div>
                <a class="btn btn-primary btn-sm" href="${repo}/releases/latest" target="_blank" rel="noopener">GitHub</a></div>`}
             <div class="divider"></div>
-            <p class="small muted">Se un browser blocca il download diretto, usa il link GitHub Releases: è permanente e sempre raggiungibile.</p>
-            <div class="row"><a class="btn btn-ghost" href="${repo}/releases/latest" target="_blank" rel="noopener">Apri GitHub Releases</a>
-            <a class="btn btn-ghost" href="${repo}" target="_blank" rel="noopener">Repository completo</a></div>
+            <p class="small muted">Ogni pacchetto ha <b>due sorgenti indipendenti</b>: il server locale e GitHub. Se una viene bloccata dal browser, l’altra funziona. In più l’archivio ZIP dell’intero repository è generato da GitHub.</p>
+            <div class="row">
+              <a class="btn btn-ghost" href="${env.archiveUrl || repo + '/archive/refs/heads/main.zip'}" target="_blank" rel="noopener">ZIP intero repository</a>
+              <a class="btn btn-ghost" href="${env.downloadsPage || repo + '/tree/main/downloads'}" target="_blank" rel="noopener">Cartella download su GitHub</a>
+              <a class="btn btn-ghost" href="${repo}/releases" target="_blank" rel="noopener">Releases</a>
+              <a class="btn btn-ghost" href="${repo}" target="_blank" rel="noopener">Repository</a>
+            </div>
           </div>
         </section>
         <section class="card">
