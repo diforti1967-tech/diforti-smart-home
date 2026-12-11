@@ -1,0 +1,39 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Avvia server Casa Diforti",
+      "type": "shell",
+      "command": "node server/index.js",
+      "group": { "kind": "build", "isDefault": true },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Test automatici",
+      "type": "shell",
+      "command": "node tests/run-tests.js",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: build immagine",
+      "type": "shell",
+      "command": "docker build -t diforti-smart-home:12.0.0 .",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: avvia stack",
+      "type": "shell",
+      "command": "docker compose up -d",
+      "problemMatcher": []
+    },
+    {
+      "label": "Crea ZIP del progetto",
+      "type": "shell",
+      "command": "bash scripts/make-zip.sh",
+      "problemMatcher": []
+    }
+  ]
+}

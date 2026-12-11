@@ -1,0 +1,11 @@
+CARTELLA DOWNLOAD — CASA DIFORTI v12.0.0
+by Diforti Giuseppe · Orzinuovi (BS) · 379 1990551 · diforti@hotmail.it
+
+Pacchetti:
+  diforti-smart-home.zip      progetto completo (app + server + Docker + manuali)
+  diforti-docker-dockge.zip   solo Docker / Dockge
+  diforti-manuali.zip         tutti i manuali in Markdown
+  SHA256SUMS.txt              impronte per verificare l'integrità
+
+Disponibili anche su GitHub Releases:
+  https://github.com/diforti1967-tech/diforti-smart-home/releases/latest

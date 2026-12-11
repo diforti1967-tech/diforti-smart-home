@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="diforti" data-accent="cyan">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+<meta name="theme-color" content="#050b14">
+<meta name="description" content="Diforti Smart Home — Piattaforma professionale di domotica: Tuya, Shelly e centinaia di marche. Assistente vocale locale, allarme, telecamere, termostati, grafica personalizzabile.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Casa Diforti">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Casa Diforti — Diforti Smart Home</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./assets/img/icon.svg">
+<link rel="stylesheet" href="./assets/css/styles.css">
+</head>
+<body>
+
+<!-- ============ SPLASH ============ -->
+<div id="splash" class="splash">
+  <div class="splash-inner">
+    <div class="splash-logo" data-logo></div>
+    <h1 class="splash-title">CASA DIFORTI</h1>
+    <p class="splash-sub">Diforti Smart Home · Orzinuovi (BS)</p>
+    <div class="splash-bar"><span></span></div>
+    <p class="splash-hint" id="splash-hint">Avvio del sistema…</p>
+  </div>
+</div>
+
+<!-- ============ SHELL ============ -->
+<div id="app" class="app" hidden>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo" data-logo></div>
+      <div class="brand-text">
+        <strong>Casa Diforti</strong>
+        <small>Smart Home OS</small>
+      </div>
+      <button class="icon-btn sidebar-close" data-action="toggle-sidebar" aria-label="Chiudi menu">✕</button>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-view="dashboard"><span class="ni-ico">◉</span>Dashboard</button>
+      <button class="nav-item" data-view="rooms"><span class="ni-ico">▦</span>Stanze</button>
+      <button class="nav-item" data-view="devices"><span class="ni-ico">◈</span>Dispositivi</button>
+      <button class="nav-item" data-view="climate"><span class="ni-ico">≋</span>Termostati</button>
+      <button class="nav-item" data-view="automations"><span class="ni-ico">⚙</span>Automazioni</button>
+      <button class="nav-item" data-view="cameras"><span class="ni-ico">▣</span>Videosorveglianza</button>
+      <button class="nav-item" data-view="alarm"><span class="ni-ico">⛨</span>Centrale allarme</button>
+      <button class="nav-item" data-view="energy"><span class="ni-ico">⚡</span>Energia</button>
+      <button class="nav-item" data-view="assistant"><span class="ni-ico">◎</span>Assistente</button>
+      <button class="nav-item" data-view="integrations"><span class="ni-ico">⇄</span>Tuya / Shelly</button>
+      <button class="nav-item" data-view="brands"><span class="ni-ico">❖</span>Marche</button>
+      <button class="nav-item" data-view="hall"><span class="ni-ico">☰</span>Registro</button>
+      <button class="nav-item" data-view="settings"><span class="ni-ico">⚙</span>Impostazioni</button>
+      <button class="nav-item" data-view="downloads"><span class="ni-ico">⭳</span>Download</button>
+      <button class="nav-item" data-view="help"><span class="ni-ico">?</span>Guida</button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="pill-status" id="conn-pill"><i class="dot"></i><span>Locale</span></div>
+      <div class="sidebar-sign">by Diforti Giuseppe<br><small>379 1990551</small></div>
+    </div>
+  </aside>
+  <div class="sidebar-scrim" data-action="toggle-sidebar"></div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn" data-action="toggle-sidebar" aria-label="Menu">☰</button>
+      <div class="top-title">
+        <h2 id="view-title">Dashboard</h2>
+        <p id="view-sub">Casa Diforti · Orzinuovi (BS)</p>
+      </div>
+      <div class="top-spacer"></div>
+
+      <div class="weather-chip" id="weather-chip" title="Meteo Orzinuovi">
+        <span id="weather-ico">☾</span><span id="weather-txt">—</span>
+      </div>
+
+      <button class="icon-btn voice-fab-mini" id="btn-voice-mini" data-action="voice-toggle" title="Assistente vocale">
+        <span class="eq"><i></i><i></i><i></i><i></i></span>
+      </button>
+      <button class="icon-btn" id="btn-fs" data-action="fullscreen" title="Ingrandisci schermo">⛶</button>
+      <button class="icon-btn" id="btn-screensaver" data-action="screensaver" title="Spegnimento schermata">☾</button>
+      <div class="user-chip" data-action="open-profile" title="Profilo">
+        <span class="avatar">DG</span>
+        <span class="uc-txt" id="uc-name">Diforti Giuseppe</span>
+      </div>
+    </header>
+
+    <main class="content" id="view-root" tabindex="-1"><!-- views injected --></main>
+  </div>
+</div>
+
+<!-- ============ SCREENSAVER ============ -->
+<section class="screensaver" id="screensaver" hidden>
+  <div class="ss-bg"></div>
+  <div class="ss-inner">
+    <div class="ss-time" id="ss-time">--:--</div>
+    <div class="ss-date" id="ss-date">—</div>
+    <div class="ss-name">Casa Diforti</div>
+    <div class="ss-owner">Diforti Giuseppe · Orzinuovi (BS)</div>
+    <div class="ss-status" id="ss-status">Sistema attivo</div>
+    <button class="btn btn-ghost ss-wake" data-action="screensaver-close">Tocca per riattivare</button>
+  </div>
+</section>
+
+<!-- ============ VOICE OVERLAY ============ -->
+<section class="voice-overlay" id="voice-overlay" hidden>
+  <div class="vo-backdrop"></div>
+  <div class="vo-panel">
+    <div class="vo-orb" id="vo-orb">
+      <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+      <div class="orb-core"><div class="orb-glow"></div></div>
+      <canvas id="vo-canvas" width="360" height="360"></canvas>
+    </div>
+    <div class="vo-state" id="vo-state">In ascolto…</div>
+    <div class="vo-wave" id="vo-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="vo-text" id="vo-text">Di’ “Casa Diforti” per iniziare</div>
+    <div class="vo-log" id="vo-log"></div>
+    <div class="vo-actions">
+      <button class="btn btn-ghost" data-action="voice-barge">Interrompi</button>
+      <button class="btn btn-primary" data-action="voice-toggle">Chiudi</button>
+    </div>
+    <div class="vo-hint" id="vo-hint">Assistente sempre attivo · Super sensibile · Locale</div>
+  </div>
+</section>
+
+<!-- ============ MODAL / TOAST / CONFIRM ============ -->
+<div class="modal-root" id="modal-root" hidden></div>
+<div class="toast-root" id="toast-root"></div>
+
+<script src="./assets/js/env.js"></script>
+<script src="./assets/js/vendor.js"></script>
+<script src="./assets/js/brands.js"></script>
+<script src="./assets/js/core.js"></script>
+<script src="./assets/js/integrations.js"></script>
+<script src="./assets/js/views.js"></script>
+<script src="./assets/js/views2.js"></script>
+<script src="./assets/js/voice.js"></script>
+<script src="./assets/js/app.js"></script>
+</body>
+</html>
